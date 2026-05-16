@@ -42,6 +42,7 @@ defaults.interval = .1
 defaults.mode = 'blacklist'
 defaults.timers = true
 defaults.hide_below_zero = false
+defaults.change_on_subtarget = false
 defaults.whitelist = S{}
 defaults.blacklist = S{}
 defaults.colors = {}
@@ -85,6 +86,10 @@ debuffed_mobs = {}
 function update_box()
     local lines = L{}
     local target = windower.ffxi.get_mob_by_target('t')
+    
+    if settings.change_on_subtarget then
+        target = windower.ffxi.get_mob_by_target('st', 't')
+    end
     
     if target and target.valid_target and (target.claim_id ~= 0 or target.spawn_type == 16) then
         local data = debuffed_mobs[target.id]
@@ -277,6 +282,10 @@ windower.register_event('addon command', function(command1, command2, ...)
     elseif command1 == 'h' or command1 == 'hide' then
         settings.hide_below_zero = not settings.hide_below_zero
         log('Timers that reach 0 will be %s.':format(settings.hide_below_zero and 'hidden' or 'shown'))
+        settings:save()
+    elseif command1 == 's' or command1 == 'subtarget' then
+        settings.change_on_subtarget = not settings.change_on_subtarget
+        log('Display will %s on subtarget selection.':format(settings.change_on_subtarget and 'change' or 'not change'))
         settings:save()
     elseif list_commands:containskey(command1) then
         if sort_commands:containskey(command2) then
